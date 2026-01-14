@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "long_march.h"
 #include "Material.h"
 
@@ -30,6 +30,9 @@ public:
 
     // Check if mesh is loaded
     bool IsValid() const { return mesh_loaded_; }
+
+
+    const grassland::Mesh<float>& GetMesh() const { return mesh_; }
 
 private:
     grassland::Mesh<float> mesh_;

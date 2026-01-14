@@ -1,4 +1,4 @@
-#include "Entity.h"
+﻿#include "Entity.h"
 
 Entity::Entity(const std::string& obj_file_path, 
                const Material& material,
@@ -24,6 +24,19 @@ bool Entity::LoadMesh(const std::string& obj_file_path) {
         grassland::LogError("Failed to load mesh from: {}", obj_file_path);
         mesh_loaded_ = false;
         return false;
+    }
+
+    if (mesh_.Normals() == nullptr) {
+        // 参数 0.8f 是平滑阈值 (Threshold)。
+        // 如果两个面的夹角余弦值 > 0.8 (即夹角很小)，就合并法线做平滑处理；
+        // 否则就保留硬边。
+        mesh_.GenerateNormals(0.8f);
+        grassland::LogInfo("Auto-generated normals for {}", obj_file_path);
+    }
+    //检查并生成切线
+    if (mesh_.Tangents() == nullptr) {
+        mesh_.GenerateTangents();
+        grassland::LogInfo("Auto-generated tangents for {}", obj_file_path);
     }
 
     grassland::LogInfo("Successfully loaded mesh: {} ({} vertices, {} indices)", 

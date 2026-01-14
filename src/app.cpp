@@ -1,4 +1,4 @@
-#include "app.h"
+﻿#include "app.h"
 #include "Material.h"
 #include "Entity.h"
 
@@ -7,6 +7,9 @@
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
+
+#define STB_IMAGE_IMPLEMENTATION //读图片
+#include "stb_image.h"
 
 #include <chrono>
 #include <iomanip>
@@ -220,50 +223,422 @@ void Application::OnInit() {
     // Create scene
     scene_ = std::make_unique<Scene>(core_.get());
 
-    // Add entities to the scene
-    // Ground plane - a cube scaled to be flat
+   
+    
+    Material bulb_mat(glm::vec3(1.0f)); // 基础颜色白
+    // 暖色光：(R: 1.0, G: 0.9, B: 0.7) 乘以强度
+    // 强度建议先设为 100，如果太暗就加到 200，如果太亮产生过曝白斑就降到 50
+    bulb_mat.emissive = glm::vec3(60.0f, 40.0f, 10.0f);
+
+    float bulb_size = 0.1f; // 灯泡大小，如果露在灯罩外面了就调小点
+
+    // 灯泡 1
+     {
+        auto b1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/sphere.obj",
+            bulb_mat,
+            glm::translate(glm::mat4(1.0f), glm::vec3(-2.19124f, 3.87146f, -1.94454f)) *
+            glm::scale(glm::mat4(1.0f), glm::vec3(bulb_size))
+        );
+        scene_->AddEntity(b1);
+    }
+
+    // 灯泡 2
     {
+        auto b2 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/sphere.obj",
+            bulb_mat,
+            glm::translate(glm::mat4(1.0f), glm::vec3(0.951433f, 3.87146f, -1.94454f)) *
+            glm::scale(glm::mat4(1.0f), glm::vec3(bulb_size))
+        );
+        scene_->AddEntity(b2);
+    }
+    
+    Material matt(glm::vec3(0.8f, 0.8f, 0.8f), 0.7f, 0.0f);
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/Baseboard_breakfast_room_Interior.011.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/Blinds_breakfast_room.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/breakfast_room_Ceiling.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+
+        Material ground_mat(glm::vec3(0.8f, 0.8f, 0.8f), 0.8f, 0.0f);
+        ground_mat.has_texture = 2;
+        ground_mat.has_normal_map = 1;
+        ground_mat.has_roughness_map = 1;
         auto ground = std::make_shared<Entity>(
-            "meshes/cube.obj",
-            Material(glm::vec3(0.8f, 0.8f, 0.8f), 0.8f, 0.0f),
-            glm::scale(glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, -1.0f, 0.0f)), 
-                      glm::vec3(10.0f, 0.1f, 10.0f))
+            "D:/1/acg/ShortMarch/my_assets/meshes/breakfast_room_Floor.obj",
+            ground_mat,
+            glm::mat4(1.0f)
         );
         scene_->AddEntity(ground);
     }
-
-    // Red sphere (using octahedron as sphere substitute)
     {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/breakfast_room_Wall_East.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        Material mat2(glm::vec3(0.95f, 0.95f, 0.95f), 0.0f, 0.0f, 1.5f, 1.0f);
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/breakfast_room_Wall_North.obj",
+            mat2,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        Material ground_mat(glm::vec3(0.8f, 0.8f, 0.8f), 0.8f, 0.0f);
+        ground_mat.has_texture = 2;
+        ground_mat.has_normal_map = 1;
+        ground_mat.has_roughness_map = 1;
+        auto ground = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/breakfast_room_Wall_South.obj",
+            ground_mat,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(ground);
+    }
+    {
+        Material ground_mat(glm::vec3(0.8f, 0.8f, 0.8f), 0.8f, 0.0f);
+        ground_mat.has_texture = 2;
+        ground_mat.has_normal_map = 1;
+        ground_mat.has_roughness_map = 1;
+        auto ground = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/breakfast_room_Wall_West.obj",
+            ground_mat,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(ground);
+    }
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/Chair_feet_breakfast_room_Interior.005.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/Chair_Legs_breakfast_room_Interior.002.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/Chair_seats_and_light_fixture_breakfast_room_Interior.004.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/Light_shades_breakfast_room_Interior.010.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/Plates_breakfast_room_Interior.101.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/Plates_top_material_breakfast_room_Interior.001.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/Table_Legs_breakfast_room_Interior.003.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/tabletop_breakfast_room_Interior.069.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/Tea_set_metal_rim_breakfast_room_Interior.008.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/Teacups_breakfast_room_Interior.083.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/Teapot_and_Water_Pitcher_breakfast_room_Interior.009.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }
+    {
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/Teaspoons_breakfast_room_Interior.012.obj",
+            matt,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }/*
+     {
+        Material mat2(glm::vec3(1.0f, 1.0f, 1.0f), 0.0f, 1.0f);
+        auto a1 = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/wall_art_breakfast_room_Interior.075.obj",
+            mat2,
+            glm::mat4(1.0f)
+        );
+        scene_->AddEntity(a1);
+    }*/
+
+        // 创建点光源
+   /*     point_lights_.push_back({glm::vec3(-2.0f, 3.0f, 0.2f), 0.0f, glm::vec3(70.0f, 70.0f, 10.0f), 0.0f});
+        point_lights_.push_back({ glm::vec3(2.0f, 3.0f, -0.2f), 0.0f, glm::vec3(90.0f, 10.0f, 90.0f), 0.0f });*/
+        if(point_lights_.empty())point_lights_.push_back({glm::vec3(2.0f, 3.0f, -0.2f), 0.0f, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f});//防止buffer为空
+        auto UploadBuffer = [&](std::unique_ptr<grassland::graphics::Buffer>& buffer, const void* data, size_t count, size_t element_size) {
+            size_t size = count * element_size;
+            // 如果大小变了，必须重新创建，否则 Shader 的 GetDimensions 会拿到旧的大小
+            if (!buffer || buffer->Size() != size) {
+                core_->CreateBuffer(size, grassland::graphics::BUFFER_TYPE_DYNAMIC, &buffer);
+            }
+            if (size > 0) {
+                buffer->UploadData(data, size);
+            }
+            };
+        UploadBuffer(point_light_buffer_, point_lights_.data(), point_lights_.size() , sizeof(PointLight));
+        point_light_buffer_->UploadData(point_lights_.data(), sizeof(PointLight)* point_lights_.size());
+        
+      //面光源
+   /* {
+            Material light_plate_mat;
+            light_plate_mat.base_color = glm::vec3(1.0f);
+            light_plate_mat.emissive = glm::vec3(40.0f, 40.0f, 40.0f); // 设定发光强度
+
+            auto light_plate = std::make_shared<Entity>(
+                "D:/1/acg/ShortMarch/my_assets/meshes/sphere.obj", // 或者是一个 plane.obj
+                light_plate_mat,
+                glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 3.0f, 0.0f)) *
+                glm::scale(glm::mat4(1.0f), glm::vec3(0.5f))
+            );
+            scene_->AddEntity(light_plate);
+        }*/
+       
+        
+        // Add entities to the scene
+        // Ground plane - a cube scaled to be flat
+   /* {
+            Material ground_mat(glm::vec3(0.8f, 0.8f, 0.8f), 0.8f, 0.0f);//0.8
+            ground_mat.has_texture = 2;
+            ground_mat.has_normal_map = 1;
+            ground_mat.has_roughness_map = 1;
+            auto ground = std::make_shared<Entity>(
+                "meshes/cube.obj",
+                ground_mat,
+                glm::scale(glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, -4.0f, 0.0f)),
+                    glm::vec3(10.0f, 0.1f, 10.0f))
+            );
+            scene_->AddEntity(ground);
+        }*/
+       /* {
+            Material ground_mat(glm::vec3(1.0f, 1.0f, 1.0f), 1.0f, 0.0f);//0.8
+            auto ground = std::make_shared<Entity>(
+                "meshes/cube.obj",
+                ground_mat,
+                glm::scale(glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, -1.0f, 0.0f)),
+                    glm::vec3(10.0f, 0.1f, 10.0f))
+            );
+            scene_->AddEntity(ground);
+        }*/
+        
+    // Red sphere (using octahedron as sphere substitute)
+/* {
         auto red_sphere = std::make_shared<Entity>(
-            "meshes/octahedron.obj",
-            Material(glm::vec3(1.0f, 0.2f, 0.2f), 0.3f, 0.0f),
+            "D:/1/acg/ShortMarch/my_assets/meshes/cube.obj",
+            Material(glm::vec3(1.0f, 0.2f, 0.2f), 0.3f, 0.0f),//0.3
             glm::translate(glm::mat4(1.0f), glm::vec3(-2.0f, 0.5f, 0.0f))
         );
         scene_->AddEntity(red_sphere);
     }
-
+     
     // Green metallic sphere
-    {
+   {
+        glm::mat4 scale = glm::scale(glm::mat4(1.0f), glm::vec3(0.8f));
+        glm::mat4 translation = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.5f, 0.0f));
+        glm::mat4 final_transform = translation * scale;
         auto green_sphere = std::make_shared<Entity>(
-            "meshes/octahedron.obj",
-            Material(glm::vec3(0.2f, 1.0f, 0.2f), 0.2f, 0.8f),
-            glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.5f, 0.0f))
+            "D:/1/acg/ShortMarch/my_assets/meshes/sphere.obj",
+            Material(glm::vec3(1.0f, 1.0f, 1.0f), 0.0f, 0.0f, 1.5f, 1.0f),
+            final_transform
         );
         scene_->AddEntity(green_sphere);
-    }
+    }*/
 
+   /* {
+        glm::mat4 scale = glm::scale(glm::mat4(1.0f), glm::vec3(0.8f));
+        glm::mat4 translation = glm::translate(glm::mat4(1.0f), glm::vec3(-1.0f, 0.5f, 0.0f));
+        glm::mat4 final_transform = translation * scale;
+        auto green_sphere = std::make_shared<Entity>(
+            "D:/1/acg/ShortMarch/my_assets/meshes/sphere.obj",
+            Material(glm::vec3(1.0f, 0.0f, 0.0f), 0.0f, 0.0f, 1.5f, 0.5f),
+            final_transform
+        );
+        scene_->AddEntity(green_sphere);
+    }*/
+    
     // Blue cube
-    {
+/*{
         auto blue_cube = std::make_shared<Entity>(
-            "meshes/cube.obj",
-            Material(glm::vec3(0.2f, 0.2f, 1.0f), 0.5f, 0.0f),
+            "meshes/octahedron.obj",
+            Material(glm::vec3(0.2f, 0.2f, 1.0f), 0.5f, 0.0f),//0.5
             glm::translate(glm::mat4(1.0f), glm::vec3(2.0f, 0.5f, 0.0f))
         );
         scene_->AddEntity(blue_cube);
-    }
-
+    }*/
+    
     // Build acceleration structures
     scene_->BuildAccelerationStructures();
+    
+
+    //加载 HDR 图片
+    {
+        int width, height, channels;
+        const char* hdr_path = "D:/1/acg/ShortMarch/my_assets/textures/sunny_rose_garden_4k.hdr";
+
+        // stbi_loadf 专门用来加载浮点图 (HDR)
+        float* data = stbi_loadf(hdr_path, &width, &height, &channels, 4); // 强制加载为 4 通道 (RGBA)
+
+        if (data) {
+            // 创建 GPU 图像资源
+            core_->CreateImage(width, height, grassland::graphics::IMAGE_FORMAT_R32G32B32A32_SFLOAT, &hdr_image_);
+
+            // 上传数据
+            hdr_image_->UploadData(data);
+
+            stbi_image_free(data);
+            grassland::LogInfo("Loaded HDR: {} ({}x{})", hdr_path, width, height);
+        }
+        else {
+            grassland::LogError("Failed to load HDR: {}", hdr_path);
+            // 如果加载失败，创建一个 1x1 的白色纹理作为保底
+            float white[] = { 1.0f, 1.0f, 1.0f, 1.0f };
+            core_->CreateImage(1, 1, grassland::graphics::IMAGE_FORMAT_R32G32B32A32_SFLOAT, &hdr_image_);
+            hdr_image_->UploadData(white);
+        }
+
+        // 创建采样器
+        // 线性过滤，寻址模式为重复 (Repeat) 而不是钳制 (Clamp)
+        core_->CreateSampler(
+            grassland::graphics::SamplerInfo(grassland::graphics::FILTER_MODE_LINEAR, grassland::graphics::ADDRESS_MODE_REPEAT),
+            &hdr_sampler_
+        );
+    }
+    
+    //加载 Texture 图片
+    {
+        int width, height, channels;
+        // 替换为你的图片路径
+        const char* tex_path = "D:/1/acg/ShortMarch/my_assets/textures/broken_brick_wall_diff_1k.jpg";
+
+        // 注意：普通图片用 stbi_load (不是 loadf)，且由 unsigend char 存储
+        unsigned char* data = stbi_load(tex_path, &width, &height, &channels, 4); // 强制 4 通道
+
+        if (data) {
+            // 创建 R8G8B8A8_UNORM 格式的纹理 (普通颜色图)
+            core_->CreateImage(width, height, grassland::graphics::IMAGE_FORMAT_R8G8B8A8_UNORM, &albedo_texture_);
+            albedo_texture_->UploadData(data);
+            stbi_image_free(data);
+            grassland::LogInfo("Loaded Texture: {}", tex_path);
+        }
+        else {
+            // 保底白色
+            unsigned char white[] = { 255, 255, 255, 255 };
+            core_->CreateImage(1, 1, grassland::graphics::IMAGE_FORMAT_R8G8B8A8_UNORM, &albedo_texture_);
+            albedo_texture_->UploadData(white);
+        }
+    }
+
+    {//加载法线贴图
+        int w, h, c;
+        // 注意：Normal Map 是线性数据，不需要也不应该做 sRGB 转换，直接读即可。
+        const char* nor_path = "D:/1/acg/ShortMarch/my_assets/textures/broken_brick_wall_nor_gl_1k.jpg";
+        unsigned char* data = stbi_load(nor_path, &w, &h, &c, 4);
+        if (data) {
+            core_->CreateImage(w, h, grassland::graphics::IMAGE_FORMAT_R8G8B8A8_UNORM, &normal_texture_);
+            normal_texture_->UploadData(data);
+            stbi_image_free(data);
+        }
+        else {
+            // 保底：默认法线是淡紫色 (128, 128, 255)，对应向量 (0, 0, 1)
+            unsigned char flat_normal[] = { 128, 128, 255, 255 };
+            core_->CreateImage(1, 1, grassland::graphics::IMAGE_FORMAT_R8G8B8A8_UNORM, &normal_texture_);
+            normal_texture_->UploadData(flat_normal);
+        }
+    }
+
+    {//加载粗糙度贴图
+        int w, h, c;
+        const char* rough_path = "D:/1/acg/ShortMarch/my_assets/textures/broken_brick_wall_rough_1k.jpg";
+        unsigned char* data = stbi_load(rough_path, &w, &h, &c, 4);
+        if (data) {
+            core_->CreateImage(w, h, grassland::graphics::IMAGE_FORMAT_R8G8B8A8_UNORM, &roughness_texture_);
+            roughness_texture_->UploadData(data);
+            stbi_image_free(data);
+        }
+        else {
+            // 保底：默认粗糙度 0.5 (灰色)
+            unsigned char grey[] = { 128, 128, 128, 255 };
+            core_->CreateImage(1, 1, grassland::graphics::IMAGE_FORMAT_R8G8B8A8_UNORM, &roughness_texture_);
+            roughness_texture_->UploadData(grey);
+        }
+    }
 
     // Create film for accumulation
     film_ = std::make_unique<Film>(core_.get(), window_->GetWidth(), window_->GetHeight());
@@ -314,6 +689,16 @@ void Application::OnInit() {
     core_->CreateShader(GetShaderCode("shaders/shader.hlsl"), "RayGenMain", "lib_6_3", &raygen_shader_);
     core_->CreateShader(GetShaderCode("shaders/shader.hlsl"), "MissMain", "lib_6_3", &miss_shader_);
     core_->CreateShader(GetShaderCode("shaders/shader.hlsl"), "ClosestHitMain", "lib_6_3", &closest_hit_shader_);
+
+    core_->CreateBuffer(sizeof(SceneInfo), grassland::graphics::BUFFER_TYPE_DYNAMIC, &scene_info_buffer_);
+
+    SceneInfo s_info;
+    s_info.material_count = (int)scene_->GetEntityCount();
+    s_info.emissive_tri_count = (int)scene_->GetEmissiveTriangleCount(); // 你需要在 Scene 类加个接口获取这个 count
+    s_info.point_light_count = (int)point_lights_.size();
+    scene_info_buffer_->UploadData(&s_info, sizeof(SceneInfo));
+
+
     grassland::LogInfo("Shader compiled successfully");
 
     core_->CreateRayTracingProgram(raygen_shader_.get(), miss_shader_.get(), closest_hit_shader_.get(), &program_);
@@ -325,6 +710,30 @@ void Application::OnInit() {
     program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_WRITABLE_IMAGE, 1);          // space5 - entity ID output
     program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_WRITABLE_IMAGE, 1);          // space6 - accumulated color
     program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_WRITABLE_IMAGE, 1);          // space7 - accumulated samples
+
+
+    program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_STORAGE_BUFFER, 1); // space8  - global vertices
+    program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_STORAGE_BUFFER, 1); // space9  - global indices
+    program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_STORAGE_BUFFER, 1); // space10 - global normals
+    program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_STORAGE_BUFFER, 1); // space11 - global uvs
+    program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_STORAGE_BUFFER, 1); // space12 - global tangents
+
+
+    program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_IMAGE, 1); // space13 - HDR Texture
+    program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_SAMPLER, 1); // space14 - Sampler
+
+    program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_IMAGE, 1);   // space15 - Albedo Texture
+
+    program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_IMAGE, 1); // space16 - Normal Map
+
+    program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_IMAGE, 1);// space17- Roughness Map
+
+    program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_STORAGE_BUFFER, 1); //  space18 - Point Light
+
+    program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_STORAGE_BUFFER, 1); //  space19 - Emissive Triangle
+
+    program_->AddResourceBinding(grassland::graphics::RESOURCE_TYPE_UNIFORM_BUFFER, 1); //  space20 - SceneInfo
+
     program_->Finalize();
 }
 
@@ -490,17 +899,18 @@ void Application::SaveAccumulatedOutput(const std::string& filename) {
     }
     
     // Download accumulated color directly from film buffers (not the output image which may have highlights)
-    std::vector<float> accumulated_colors(width * height * 4);
-    film_->GetAccumulatedColorImage()->DownloadData(accumulated_colors.data());
-    
+   /* std::vector<float> accumulated_colors(width * height * 4);
+    film_->GetAccumulatedColorImage()->DownloadData(accumulated_colors.data());*/
+    std::vector<float> processed_colors(width * height * 4);
+    film_->GetOutputImage()->DownloadData(processed_colors.data());
     // Convert from accumulated sum to averaged color, then to 8-bit
     std::vector<uint8_t> byte_data(width * height * 4);
     for (size_t i = 0; i < width * height; i++) {
         // Average the accumulated color by dividing by sample count
-        float r = accumulated_colors[i * 4 + 0] / static_cast<float>(sample_count);
-        float g = accumulated_colors[i * 4 + 1] / static_cast<float>(sample_count);
-        float b = accumulated_colors[i * 4 + 2] / static_cast<float>(sample_count);
-        float a = accumulated_colors[i * 4 + 3] / static_cast<float>(sample_count);
+        float r = processed_colors[i * 4 + 0];
+        float g = processed_colors[i * 4 + 1];
+        float b = processed_colors[i * 4 + 2];
+        float a = processed_colors[i * 4 + 3];
         
         // Clamp to [0, 1] and convert to 8-bit
         byte_data[i * 4 + 0] = static_cast<uint8_t>(std::max(0.0f, std::min(1.0f, r)) * 255.0f);
@@ -794,6 +1204,29 @@ void Application::OnRender() {
     command_context->CmdBindResources(5, { entity_id_image_.get() }, grassland::graphics::BIND_POINT_RAYTRACING);
     command_context->CmdBindResources(6, { film_->GetAccumulatedColorImage() }, grassland::graphics::BIND_POINT_RAYTRACING);
     command_context->CmdBindResources(7, { film_->GetAccumulatedSamplesImage() }, grassland::graphics::BIND_POINT_RAYTRACING);
+
+    command_context->CmdBindResources(8, { scene_->GetGlobalVertexBuffer() }, grassland::graphics::BIND_POINT_RAYTRACING);
+    command_context->CmdBindResources(9, { scene_->GetGlobalIndexBuffer() }, grassland::graphics::BIND_POINT_RAYTRACING);
+    command_context->CmdBindResources(10, { scene_->GetGlobalNormalBuffer() }, grassland::graphics::BIND_POINT_RAYTRACING);
+    command_context->CmdBindResources(11, { scene_->GetGlobalTexCoordBuffer() }, grassland::graphics::BIND_POINT_RAYTRACING);
+    command_context->CmdBindResources(12, { scene_->GetGlobalTangentBuffer() }, grassland::graphics::BIND_POINT_RAYTRACING);
+
+    command_context->CmdBindResources(13, { hdr_image_.get() }, grassland::graphics::BIND_POINT_RAYTRACING);
+    command_context->CmdBindResources(14, { hdr_sampler_.get() }, grassland::graphics::BIND_POINT_RAYTRACING);
+
+    command_context->CmdBindResources(15, { albedo_texture_.get() }, grassland::graphics::BIND_POINT_RAYTRACING);
+
+    command_context->CmdBindResources(16, { normal_texture_.get() }, grassland::graphics::BIND_POINT_RAYTRACING);
+
+    command_context->CmdBindResources(17, { roughness_texture_.get() }, grassland::graphics::BIND_POINT_RAYTRACING);
+
+    command_context->CmdBindResources(18, { point_light_buffer_.get() }, grassland::graphics::BIND_POINT_RAYTRACING);
+
+    command_context->CmdBindResources(19, { scene_->GetEmissiveTriangleBuffer() }, grassland::graphics::BIND_POINT_RAYTRACING);
+
+
+    command_context->CmdBindResources(20, { scene_info_buffer_.get() }, grassland::graphics::BIND_POINT_RAYTRACING);
+
     command_context->CmdDispatchRays(window_->GetWidth(), window_->GetHeight(), 1);
     
     // When camera is disabled, increment sample count and use accumulated image

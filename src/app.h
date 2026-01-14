@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "long_march.h"
 #include "Scene.h"
 #include "Film.h"
@@ -7,6 +7,20 @@
 struct CameraObject {
     glm::mat4 screen_to_camera;
     glm::mat4 camera_to_world;
+};
+
+struct PointLight {//点光源
+    glm::vec3 position;
+    float padding; // 对齐
+    glm::vec3 intensity;
+    float padding2;
+};
+
+struct SceneInfo {
+    int material_count;
+    int emissive_tri_count;
+    int point_light_count;
+    float padding; // 对齐
 };
 
 class Application {
@@ -22,11 +36,18 @@ public:
     void UpdateHoveredEntity(); // Update which entity the mouse is hovering over
     void RenderEntityPanel(); // Render entity inspector panel on the right
 
+
     bool IsAlive() const {
         return alive_;
     }
 
 private:
+
+    std::unique_ptr<grassland::graphics::Buffer> scene_info_buffer_;
+
+    std::unique_ptr<grassland::graphics::Buffer> point_light_buffer_;
+    std::vector<PointLight> point_lights_;
+
     // Core graphics objects
     std::shared_ptr<grassland::graphics::Core> core_;
     std::unique_ptr<grassland::graphics::Window> window_;
@@ -51,10 +72,14 @@ private:
     std::unique_ptr<grassland::graphics::Shader> miss_shader_;
     std::unique_ptr<grassland::graphics::Shader> closest_hit_shader_;
 
+    std::unique_ptr<grassland::graphics::Shader> anyhit_shader_;
+
     // Rendering
     std::unique_ptr<grassland::graphics::Image> color_image_;
     std::unique_ptr<grassland::graphics::Image> entity_id_image_; // Entity ID buffer for accurate picking
     std::unique_ptr<grassland::graphics::RayTracingProgram> program_;
+
+
     bool alive_{ false };
 
     void ProcessInput(); // Helper function for keyboard input
@@ -90,4 +115,15 @@ private:
     
     // Entity selection
     int selected_entity_id_; // -1 if no entity selected
+
+    std::unique_ptr<grassland::graphics::Image> hdr_image_;//纹理图像
+    std::unique_ptr<grassland::graphics::Sampler> hdr_sampler_;//采样器
+
+    std::unique_ptr<grassland::graphics::Image> albedo_texture_;//颜色贴图
+
+    std::unique_ptr<grassland::graphics::Image> normal_texture_; // 法线贴图
+
+    std::unique_ptr<grassland::graphics::Image> roughness_texture_; // 粗糙度贴图
+
+
 };
